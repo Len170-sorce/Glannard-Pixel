@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String?
+  email       String       @unique
+  password    String
+  image       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  photoStrips PhotoStrip[]
+}
+
+model PhotoStrip {
+  id           String      @id @default(cuid())
+  userId       String
+  frameId      String
+  imageUrl     String
+  thumbnailUrl String?
+  createdAt    DateTime    @default(now())
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  frame        Frame       @relation(fields: [frameId], references: [id])
+  shareLinks   ShareLink[]
+}
+
+model Frame {
+  id           String       @id
+  name         String
+  category     String       // e.g. Classic, Minimalist, Birthday, Graduation, Friendship, Couple, Seasonal
+  previewImage String       // Image URL or thumbnail placeholder
+  overlayImage String       // The JSON configuration or color/asset details for the frame
+  photoStrips  PhotoStrip[]
+}
+
+model ShareLink {
+  id           String     @id @default(cuid())
+  photoStripId String
+  slug         String     @unique
+  expiresAt    DateTime?
+  photoStrip   PhotoStrip @relation(fields: [photoStripId], references: [id], onDelete: Cascade)
+}
